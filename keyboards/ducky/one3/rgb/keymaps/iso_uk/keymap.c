@@ -24,3 +24,16 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     ),
 };
 // clang-format on
+
+// Caps Lock key backlight follows the host's Caps Lock state: white when on, dark when off.
+// Runs after the effect on every frame, so it wins over any effect, including OpenRGB's Direct mode.
+// Not shown while the RGB matrix is disabled (OpenRGB "Off", RM_TOGG); the separate Caps indicator
+// LED above the numpad still works then.
+bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
+    uint8_t led = g_led_config.matrix_co[3][0]; // KC_CAPS sits at matrix (3,0)
+    if (led >= led_min && led < led_max) {
+        uint8_t v = host_keyboard_led_state().caps_lock ? RGB_MATRIX_MAXIMUM_BRIGHTNESS : 0;
+        rgb_matrix_set_color(led, v, v, v);
+    }
+    return false;
+}
